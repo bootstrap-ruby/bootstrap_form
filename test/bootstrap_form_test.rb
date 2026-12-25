@@ -468,6 +468,22 @@ class BootstrapFormTest < ActionView::TestCase
     assert_equivalent_html expected, bootstrap_form_for(@user, label_errors: true) { |f| f.text_field :email }
   end
 
+  test "fields with errors keep the given aria attributes" do
+    @user.email = nil
+    assert @user.invalid?
+
+    expected = <<~HTML
+      <form accept-charset="UTF-8" action="/users" class="new_user" id="new_user" method="post">
+        <div class="mb-3">
+          <label class="form-label required" for="user_email">Email</label>
+          <input aria-label="Work email" required="required" class="form-control is-invalid" id="user_email" aria-describedby="user_email_feedback" name="user[email]" type="text" />
+          <div class="invalid-feedback" id="user_email_feedback">can't be blank, is too short (minimum is 5 characters)</div>
+        </div>
+      </form>
+    HTML
+    assert_equivalent_html expected, bootstrap_form_for(@user) { |f| f.text_field :email, aria: { label: "Work email" } }
+  end
+
   test "errors display correctly and inline_errors are turned off by default when label_errors is true with specified id:" do
     @user.email = nil
     assert @user.invalid?
