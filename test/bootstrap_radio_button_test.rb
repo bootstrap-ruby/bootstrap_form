@@ -49,6 +49,25 @@ class BootstrapRadioButtonTest < ActionView::TestCase
     assert_equivalent_html expected, actual
   end
 
+  test "radio_button with error keeps the given aria attributes" do
+    @user.errors.add(:misc, "error for test")
+    expected = <<~HTML
+      <form accept-charset="UTF-8" action="/users" class="new_user" id="new_user" method="post">
+        <div class="form-check">
+          <input aria-label="Misc 1" class="form-check-input is-invalid" id="user_misc_1" aria-describedby="user_misc_feedback" name="user[misc]" type="radio" value="1" />
+          <label class="form-check-label" for="user_misc_1">
+            This is a radio button
+          </label>
+          <div class="invalid-feedback" id="user_misc_feedback">error for test</div>
+        </div>
+      </form>
+    HTML
+    actual = bootstrap_form_for(@user) do |f|
+      f.radio_button(:misc, "1", label: "This is a radio button", error_message: true, aria: { label: "Misc 1" })
+    end
+    assert_equivalent_html expected, actual
+  end
+
   test "radio_button with error is wrapped correctly with specified id:" do
     @user.errors.add(:misc, "error for test")
     expected = <<~HTML
