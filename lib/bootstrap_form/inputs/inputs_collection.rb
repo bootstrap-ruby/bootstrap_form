@@ -85,7 +85,7 @@ module BootstrapForm
 
         tag.div(
           **options.except(
-            :add_control_col_class, :append, :control_col, :floating, :help, :icon, :id,
+            :add_control_col_class, :append, :control_col, :floating, :help, :help_class, :icon, :id,
             :input_group_class, :label, :label_col, :layout, :prepend
           ),
           aria: { labelledby: group_label_div_id(id: options[:id], name:) },
@@ -93,7 +93,7 @@ module BootstrapForm
         ) do
           group_label_div = generate_group_label_div(name, options)
           prepare_label_options(options[:id], name, options[:label], options[:label_col], options[:layout])
-          form_group_content(group_label_div, generate_help(name, options[:help]), options, &)
+          form_group_content(group_label_div, generate_help(name, options[:help], options[:help_class]), options, &)
         end
       end
 

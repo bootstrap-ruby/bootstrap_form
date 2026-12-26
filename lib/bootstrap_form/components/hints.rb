@@ -7,14 +7,14 @@ module BootstrapForm
 
       private
 
-      def generate_help(name, help_text)
+      def generate_help(name, help_text, help_class=nil)
         return if help_text == false
 
-        help_klass ||= "form-text text-muted"
+        help_class ||= "form-text text-muted"
         help_text ||= get_help_text_by_i18n_key(name)
         help_tag ||= :small
 
-        content_tag(help_tag, help_text, class: help_klass) if help_text.present?
+        content_tag(help_tag, help_text, class: help_class) if help_text.present?
       end
 
       def get_help_text_by_i18n_key(name)

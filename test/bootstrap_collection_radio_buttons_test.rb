@@ -34,6 +34,24 @@ class BootstrapCollectionRadioButtonsTest < ActionView::TestCase
                                                              label: "This is a radio button collection", help: "With a help!")
   end
 
+  test "collection_radio_buttons applies help_class to the help text only" do
+    collection = [Address.new(id: 1, street: "Foobar")]
+    expected = <<~HTML
+      <div role="group" aria-labelledby="user_misc" class="mb-3">
+        <div id="user_misc" class="form-label">Misc</div>
+        <div class="form-check">
+          <input class="form-check-input" id="user_misc_1" name="user[misc]" type="radio" value="1" />
+          <label class="form-check-label" for="user_misc_1">Foobar</label>
+        </div>
+        <small class="custom-help">With a help!</small>
+      </div>
+    HTML
+
+    assert_equivalent_html expected,
+                           @builder.collection_radio_buttons(:misc, collection, :id, :street,
+                                                             label: "Misc", help: "With a help!", help_class: "custom-help")
+  end
+
   test "collection_radio_buttons renders multiple radios correctly" do
     collection = [Address.new(id: 1, street: "Foo"), Address.new(id: 2, street: "Bar")]
     expected = <<~HTML
