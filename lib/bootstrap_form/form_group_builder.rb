@@ -24,8 +24,8 @@ module BootstrapForm
       form_group_options = form_group_opts(options, form_group_css_options(method, html_options.try(:symbolize_keys!), options))
 
       options.except!(
-        :help, :icon, :label_col, :control_col, :add_control_col_class, :layout, :skip_label, :label, :label_class,
-        :hide_label, :skip_required, :label_as_placeholder, :wrapper_class, :wrapper
+        :help, :help_class, :icon, :label_col, :control_col, :add_control_col_class, :layout, :skip_label, :label,
+        :label_class, :hide_label, :skip_required, :label_as_placeholder, :wrapper_class, :wrapper
       )
 
       yield(form_group_options, no_wrapper)
@@ -48,7 +48,7 @@ module BootstrapForm
     def form_group_opts(options, css_options)
       wrapper_options = options[:wrapper]
       form_group_options = {
-        id: options[:id], help: options[:help], icon: options[:icon],
+        id: options[:id], help: options[:help], help_class: options[:help_class], icon: options[:icon],
         label_col: options[:label_col], control_col: options[:control_col],
         add_control_col_class: options[:add_control_col_class],
         layout: get_group_layout(options[:layout]), class: options[:wrapper_class],

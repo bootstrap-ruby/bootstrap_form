@@ -37,7 +37,7 @@ module BootstrapForm
       end
 
       def check_box_options(name, options)
-        check_box_options = options.except(:class, :control_col, :error_message, :help, :hide_label,
+        check_box_options = options.except(:class, :control_col, :error_message, :help, :help_class, :hide_label,
                                            :inline, :label, :label_class, :label_col, :layout, :skip_label,
                                            :switch, :wrapper, :wrapper_class)
         check_box_options[:class] = check_box_classes(name, options)

@@ -396,6 +396,8 @@ This generates:
 </div>
 ```
 
+To replace the default classes of the help text, use the `help_class` option: `help_class: "form-text text-danger"`.
+
 This gem is also aware of help messages in locale translation files (i18n):
 
 ```yml
@@ -816,6 +818,7 @@ Collection methods accept these options:
 * `:label`: Customize the `form_group`'s label
 * `:hide_label`: Pass true to hide the `form_group`'s label
 * `:help`: Add a help span to the `form_group`
+* `:help_class`: Replace the default classes of the help span
 * Other options will be forwarded to the `radio_button`/`check_box` method
 
 

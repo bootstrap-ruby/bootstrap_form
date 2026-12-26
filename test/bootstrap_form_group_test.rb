@@ -276,6 +276,60 @@ class BootstrapFormGroupTest < ActionView::TestCase
     assert_equivalent_html expected, @horizontal_builder.text_field(:email, help: "This is required")
   end
 
+  test "help_class replaces the default help classes" do
+    expected = <<~HTML
+      <div class="mb-3">
+        <label class="form-label required" for="user_email">Email</label>
+        <input required="required" class="form-control" id="user_email" name="user[email]" type="text" value="steve@example.com" />
+        <small class="form-text text-danger">This is required</small>
+      </div>
+    HTML
+    assert_equivalent_html expected, @builder.text_field(:email, help: "This is required", help_class: "form-text text-danger")
+  end
+
+  test "help_class applies to help messages from I18n in horizontal forms" do
+    expected = <<~HTML
+      <div class="mb-3 row">
+        <label class="col-form-label col-sm-2" for="user_password">Password</label>
+        <div class="col-sm-10">
+          <input class="form-control" id="user_password" name="user[password]" type="text" value="secret" />
+          <small class="custom-help">A good password should be at least six characters long</small>
+        </div>
+      </div>
+    HTML
+    assert_equivalent_html expected, @horizontal_builder.text_field(:password, help_class: "custom-help")
+  end
+
+  test "help_class applies to selects" do
+    expected = <<~HTML
+      <div class="mb-3">
+        <label class="form-label" for="user_status">Status</label>
+        <select class="form-select" id="user_status" name="user[status]"><option value="1">activated</option></select>
+        <small class="custom-help">Pick one</small>
+      </div>
+    HTML
+    assert_equivalent_html expected, @builder.select(:status, [["activated", 1]], help: "Pick one", help_class: "custom-help")
+  end
+
+  test "help_class applies to form_group" do
+    expected = <<~HTML
+      <div class="mb-3">
+        <label class="form-label" for="user_status">Status</label>
+        <span>content</span>
+        <small class="custom-help">Pick one</small>
+      </div>
+    HTML
+    output = @builder.form_group(:status, label: { text: "Status" }, help: "Pick one", help_class: "custom-help") do
+      tag.span("content")
+    end
+    assert_equivalent_html expected, output
+  end
+
+  test "help_class is not rendered as an attribute of a check box or radio button" do
+    assert_no_match(/help_class/, @builder.check_box(:terms, help_class: "custom-help"))
+    assert_no_match(/help_class/, @builder.radio_button(:misc, "1", label: "One", help_class: "custom-help"))
+  end
+
   test "help messages to look up I18n automatically" do
     expected = <<~HTML
       <div class="mb-3">
