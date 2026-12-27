@@ -235,6 +235,7 @@ The current configuration options are:
 | Option | Default value | Description |
 |---------------------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `default_form_attributes` | {} | `bootstrap_form` versions 3 and 4 added a role="form" attribute to all forms. The W3C validator will raise a **warning** on forms with a role="form" attribute. `bootstrap_form` version 5 drops this attribute by default. Set this option to `{ role: "form" }` to make forms non-compliant with W3C, but generate the `role="form"` attribute like `bootstrap_form` versions 3 and 4. |
+| `standalone_error_prefix` | `nil` | A literal string that marks [complete validation messages](#complete-validation-messages) that already include the field name or need different word order. |
 | `group_around_collections` | false | Historically, `bootstrap_form` generated a wrapper around `collection_checkboxes` and `collection_radio_buttons` using the same `form_group` as individual controls used. This markup caused accessibility problems. Setting `group_around_collections = true` will generate collections of checkboxes and radio buttons wrapper in a `<fieldset>` with the text as a `<legend>` (https://www.w3.org/WAI/tutorials/forms/grouping/). This _will_ make visible changes to pages that use the collection methods.<br/><br/>The default for this option will be changed to `true` in a future version. |
 
 Example:
@@ -1469,6 +1470,22 @@ This generates:
 ## Validation and Errors
 
 Rails normally wraps fields with validation errors in a `div.field_with_errors`, but this behaviour isn't consistent with Bootstrap 4 styling. By default, `bootstrap_form` generations in-line errors which appear below the field. But it can also generate errors on the label, or not display any errors, leaving it up to you.
+
+### Complete Validation Messages
+
+In some languages, a validation message reads more naturally as a complete sentence.
+For example, to use a leading `^` to mark these sentences, set the prefix in `config/initializers/bootstrap_form.rb`.
+
+```ruby
+BootstrapForm.configure do |config|
+  config.standalone_error_prefix = "^"
+end
+```
+
+With this setting, a translation such as `"^Укажите адрес"` appears as `"Укажите адрес"`
+in inline feedback, `errors_on` and the error summary. The field label stays visible with `label_errors: true`.
+Messages without the prefix keep their usual Rails formatting, even on the same field.
+Only the first prefix is removed. Leave the setting blank to display messages as usual.
 
 ### Inline Errors
 
