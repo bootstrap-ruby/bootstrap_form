@@ -14,6 +14,7 @@ class BootstrapFormTest < ActionView::TestCase
 
   teardown do
     Rails.application.config.bootstrap_form.group_around_collections = false
+    Rails.application.config.bootstrap_form.standalone_error_prefix = nil
   end
 
   test "default-style forms" do
@@ -691,6 +692,67 @@ class BootstrapFormTest < ActionView::TestCase
     assert @user.valid?
 
     assert_nil @builder.error_summary
+  end
+
+  test "caret messages are ordinary Rails errors by default" do
+    @user.errors.add(:email, "^Enter an address")
+
+    assert_includes @builder.errors_on(:email), ">Email ^Enter an address</div>"
+    assert_includes @builder.error_summary, "<li>Email ^Enter an address</li>"
+    assert_includes @builder.text_field(:email), ">^Enter an address</div>"
+  end
+
+  test "standalone errors use their own wording alongside standard messages" do
+    BootstrapForm.config.standalone_error_prefix = "^"
+    @user.errors.add(:email, "^Укажите адрес")
+    @user.errors.add(:email, :invalid)
+    @user.errors.add(:base, "^Try again")
+
+    assert_equivalent_html <<~HTML, @builder.errors_on(:email)
+      <div class="invalid-feedback" id="user_email_feedback">Укажите адрес, Email is invalid</div>
+    HTML
+    assert_equivalent_html <<~HTML, @builder.error_summary
+      <ul class="rails-bootstrap-forms-error-summary">
+        <li>Укажите адрес</li>
+        <li>Email is invalid</li>
+        <li>Try again</li>
+      </ul>
+    HTML
+    assert_includes @builder.alert_message("Errors"), @builder.error_summary
+    assert_includes @builder.errors_on(:email, hide_attribute_name: true), ">Укажите адрес, is invalid</div>"
+    assert_equal ["^Укажите адрес", "is invalid"], @user.errors[:email]
+  end
+
+  test "inline and label feedback escape standalone messages and keep the label" do
+    BootstrapForm.config.standalone_error_prefix = "^"
+    @user.errors.add(:email, "^Check <address> & try again")
+    result = bootstrap_form_for(@user, label_errors: true, inline_errors: true) { |f| f.text_field(:email) }
+
+    assert_includes result, ">Email Check &lt;address&gt; &amp; try again</label>"
+    assert_includes result, ">Check &lt;address&gt; &amp; try again</div>"
+    assert_includes result, 'aria-describedby="user_email_feedback"'
+  end
+
+  test "rendering a standalone association error twice does not copy it to the foreign key" do
+    BootstrapForm.config.standalone_error_prefix = "^"
+    @address.errors.add(:user, "^Choose a user")
+    builder = BootstrapForm::FormBuilder.new(:address, @address, self, {})
+    original = @address.errors.messages
+
+    2.times do
+      assert_includes builder.text_field(:user_id), ">Choose a user</div>"
+    end
+    assert_equal original, @address.errors.messages
+  end
+
+  test "only one literal prefix at the start marks a standalone message" do
+    BootstrapForm.config.standalone_error_prefix = ".*"
+    @user.errors.add(:email, ".*.*Keep one")
+    @user.errors.add(:email, "contains .* inside")
+
+    assert_includes @builder.errors_on(:email), ">.*Keep one, Email contains .* inside</div>"
+    BootstrapForm.config.standalone_error_prefix = ""
+    assert_includes @builder.errors_on(:email), ">Email .*.*Keep one, Email contains .* inside</div>"
   end
 
   test "errors_on renders the errors for a specific attribute when invalid" do

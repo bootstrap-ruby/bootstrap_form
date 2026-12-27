@@ -22,7 +22,7 @@ module BootstrapForm
         return unless object.errors.any?
 
         tag.ul(class: "rails-bootstrap-forms-error-summary") do
-          object.errors.full_messages.reduce(ActiveSupport::SafeBuffer.new) do |acc, error|
+          validation_messages.reduce(ActiveSupport::SafeBuffer.new) do |acc, error|
             acc << tag.li(error)
           end
         end
@@ -38,12 +38,7 @@ module BootstrapForm
           class: custom_class || "invalid-feedback",
           id: aria_feedback_id(id: options[:id], name:)
         ) do
-          errors = if hide_attribute_name
-                     object.errors[name]
-                   else
-                     object.errors.full_messages_for(name)
-                   end
-          safe_join(errors, ", ")
+          safe_join(validation_messages(name, full: !hide_attribute_name), ", ")
         end
       end
 

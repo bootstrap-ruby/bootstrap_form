@@ -4,6 +4,10 @@ You can find recent releases with docs in GitHub:
 
 https://github.com/bootstrap-ruby/bootstrap_form/releases
 
+## Unreleased
+
+- Add `standalone_error_prefix` to let translations supply complete validation messages without an extra attribute name ([#447](https://github.com/bootstrap-ruby/bootstrap_form/issues/447)).
+
 ## Diffs
 
 - [5.5.0](https://github.com/bootstrap-ruby/bootstrap_form/compare/v5.4.0...v5.5.0)

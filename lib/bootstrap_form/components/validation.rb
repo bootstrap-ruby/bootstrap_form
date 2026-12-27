@@ -72,18 +72,38 @@ module BootstrapForm
       end
 
       def get_error_messages(name)
+        messages = validation_messages(name, full: false).dup
         object.class.try(:reflections)&.each do |association_name, a|
           next unless a.is_a?(ActiveRecord::Reflection::BelongsToReflection)
           next unless a.foreign_key == name.to_s
 
-          object.errors[association_name].each do |error|
-            object.errors.add(name, error)
-          end
+          messages.concat(validation_messages(association_name, full: false))
         end
 
-        safe_join(object.errors[name], ", ")
+        safe_join(messages, ", ")
       end
-      # rubocop:enable Metrics/AbcSize
+
+      def validation_messages(name=nil, full: true)
+        errors = object.errors
+        prefix = BootstrapForm.config.standalone_error_prefix
+        unless prefix.is_a?(String) && prefix.present?
+          return errors.full_messages unless name
+
+          return full ? errors.full_messages_for(name) : errors[name]
+        end
+
+        selected = name ? errors.where(name) : errors
+        selected.map { |error| validation_message(error, prefix, full:) }
+      end
+
+      # A translation can be a complete sentence. Check the raw message
+      # before Rails adds the localized attribute name and formats the pair.
+      def validation_message(error, prefix, full:)
+        message = error.message
+        return message.delete_prefix(prefix) if message.is_a?(String) && message.start_with?(prefix)
+
+        full ? error.full_message : message
+      end
 
       def aria_feedback_id(name:, id: nil)
         id.present? ? "#{id}_feedback" : field_id(name, :feedback)
