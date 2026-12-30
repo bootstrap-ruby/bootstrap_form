@@ -484,6 +484,22 @@ class BootstrapFormTest < ActionView::TestCase
     assert_equivalent_html expected, bootstrap_form_for(@user) { |f| f.text_field :email, aria: { label: "Work email" } }
   end
 
+  test "fields with errors are described by the error when aria has string keys" do
+    @user.errors.add(:email, "is invalid")
+    @user.errors.add(:terms, "must be accepted")
+    @user.errors.add(:misc, "is invalid")
+    aria = { "label" => "Label", "describedby" => "help" }
+
+    html = bootstrap_form_for(@user) do |f|
+      concat f.text_field(:email, aria:)
+      concat f.check_box(:terms, error_message: true, aria:)
+      concat f.radio_button(:misc, "1", error_message: true, aria:)
+    end
+
+    fields = Nokogiri::HTML.fragment(html).css("input[aria-label=Label]")
+    assert_equal %w[user_email_feedback user_terms_feedback user_misc_feedback], fields.pluck("aria-describedby")
+  end
+
   test "errors display correctly and inline_errors are turned off by default when label_errors is true with specified id:" do
     @user.email = nil
     assert @user.invalid?

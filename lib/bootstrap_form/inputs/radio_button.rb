@@ -29,7 +29,9 @@ module BootstrapForm
                                               :inline, :hide_label, :skip_label, :wrapper, :wrapper_class)
         radio_button_options[:class] = radio_button_classes(name, options)
         if error?(name)
-          radio_button_options[:aria] = options[:aria].to_h.merge(describedby: aria_feedback_id(id: options[:id], name:))
+          radio_button_options[:aria] = options[:aria].to_h.symbolize_keys.merge(
+            describedby: aria_feedback_id(id: options[:id], name:)
+          )
         end
         radio_button_options.merge!(required_field_options(options, name))
       end
